@@ -1,0 +1,17 @@
+{
+  "name": "zane-cloud-web",
+  "version": "1.0.0",
+  "description": "ZANE Cloud Web - Hyperbeam Cloud Browser Integration",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel --prod"
+  },
+  "keywords": ["hyperbeam", "cloud", "browser", "vercel"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {},
+  "devDependencies": {
+    "vercel": "^33.0.0"
+  }
+}
