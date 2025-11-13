@@ -295,6 +295,28 @@ body::before {
     transform: translateY(-2px) scale(1);
 }
 
+.btn-secondary {
+    background: var(--bg-dark);
+    color: var(--text-primary);
+    border: 2px solid var(--border-color);
+    box-shadow: 
+        0 4px 20px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 0, 51, 0.05);
+}
+
+.btn-secondary:hover:not(:disabled) {
+    border-color: var(--neon-red);
+    background: rgba(255, 0, 51, 0.1);
+    box-shadow: 
+        0 6px 30px rgba(255, 0, 51, 0.3),
+        inset 0 1px 0 rgba(255, 0, 51, 0.1);
+    transform: translateY(-3px);
+}
+
+.btn-secondary:active:not(:disabled) {
+    transform: translateY(-1px);
+}
+
 .btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;

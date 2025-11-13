@@ -1,9 +1,11 @@
 class ZaneCloudBrowser {
     constructor() {
+        this.currentSessionId = null;
         this.apiBaseUrl = '';
         
         this.elements = {
             launchBtn: document.getElementById('launchBtn'),
+            closeBtn: document.getElementById('closeBtn'),
             urlInput: document.getElementById('browserUrl'),
             statusMessage: document.getElementById('statusMessage')
         };
@@ -14,6 +16,7 @@ class ZaneCloudBrowser {
 
     initializeEventListeners() {
         this.elements.launchBtn.addEventListener('click', () => this.launchBrowser());
+        this.elements.closeBtn.addEventListener('click', () => this.closeSession());
         
         this.elements.urlInput.addEventListener('keypress', (e) => {
             if (e.key === 'Enter') {
@@ -70,6 +73,8 @@ class ZaneCloudBrowser {
                 throw new Error('No embed URL received from server');
             }
             
+            this.currentSessionId = data.sessionId;
+            
             console.log('✅ Session created:', data.sessionId);
             console.log('📊 Analytics Event: SESSION_CREATED', {
                 sessionId: data.sessionId,
@@ -81,9 +86,11 @@ class ZaneCloudBrowser {
             
             this.showStatus('Cloud browser opened in new tab!', 'success');
             
+            this.elements.launchBtn.disabled = true;
+            this.elements.closeBtn.disabled = false;
+            
             setTimeout(() => {
                 this.hideStatus();
-                this.elements.launchBtn.disabled = false;
             }, 3000);
 
         } catch (error) {
@@ -92,8 +99,53 @@ class ZaneCloudBrowser {
             this.elements.launchBtn.disabled = false;
         }
     }
+
+    async closeSession() {
+        try {
+            this.elements.closeBtn.disabled = true;
+            this.showStatus('Closing browser session...', 'info');
+
+            if (this.currentSessionId) {
+                console.log('🗑️ Destroying session:', this.currentSessionId);
+
+                const response = await fetch(`${this.apiBaseUrl}/api/destroy-session`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        sessionId: this.currentSessionId
+                    })
+                });
+
+                if (response.ok) {
+                    console.log('✅ Session destroyed successfully');
+                } else {
+                    console.warn('⚠️ Session destroy failed, but continuing cleanup');
+                }
+            }
+            
+            this.currentSessionId = null;
+            this.elements.launchBtn.disabled = false;
+            this.elements.closeBtn.disabled = true;
+            
+            this.showStatus('Browser session closed successfully!', 'success');
+            setTimeout(() => this.hideStatus(), 2000);
+
+        } catch (error) {
+            console.error('❌ Error closing session:', error);
+            this.showStatus('Session closed (cleanup error)', 'info');
+            
+            this.currentSessionId = null;
+            this.elements.launchBtn.disabled = false;
+            this.elements.closeBtn.disabled = true;
+            
+            setTimeout(() => this.hideStatus(), 2000);
+        }
+    }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
     window.zaneCloud = new ZaneCloudBrowser();
 });
+
